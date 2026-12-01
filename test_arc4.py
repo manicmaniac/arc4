@@ -113,7 +113,9 @@ class TestARC4(unittest.TestCase):
         with self.assertRaisesRegex(TypeError, pattern):
             arc4.ARC4(memoryview(b'spam'))
 
-    @expected_failure_if(platform.python_implementation() == 'PyPy')
+    @expected_failure_if(
+            platform.python_implementation() == 'PyPy'
+            and sys.version_info < (3, 11))
     def test_encrypt_has_doc(self):
         self.assertIsNotNone(arc4.ARC4.encrypt.__doc__)
 
@@ -194,7 +196,9 @@ class TestARC4(unittest.TestCase):
                                                   number=number // cpu_count)
         self.assertLess(multi_thread_elapsed_time, single_thread_elapsed_time)
 
-    @expected_failure_if(platform.python_implementation() == 'PyPy')
+    @expected_failure_if(
+            platform.python_implementation() == 'PyPy'
+            and sys.version_info < (3, 11))
     def test_decrypt_has_doc(self):
         self.assertIsNotNone(arc4.ARC4.decrypt.__doc__)
 
