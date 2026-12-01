@@ -33,13 +33,10 @@ jobs:
         - macos-14
         - windows-2022
         python-version:
-        - '3.9'
-        - '3.10'
         - '3.11'
         - '3.12'
         - '3.13'
         - '3.14'
-        - 'pypy-3.10'
         - 'pypy-3.11'
     steps:
     - uses: actions/checkout@v7
@@ -60,8 +57,6 @@ jobs:
       fail-fast: false
       matrix:
         python-version:
-        - cp39-cp39
-        - cp310-cp310
         - cp311-cp311
         - cp312-cp312
         - cp313-cp313

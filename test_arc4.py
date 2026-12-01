@@ -1,7 +1,6 @@
 import doctest
 import functools
 import multiprocessing
-import platform
 import sys
 import textwrap
 import timeit
@@ -60,18 +59,6 @@ def raises_deprecation_warning(f):
     return decorated
 
 
-def raises_deprecation_warning_if(condition):
-    if condition:
-        return raises_deprecation_warning
-    return lambda x: x
-
-
-def expected_failure_if(condition):
-    if condition:
-        return unittest.expectedFailure
-    return lambda x: x
-
-
 class TestARC4(unittest.TestCase):
     def test_arc4_module_has_doc(self):
         self.assertIsNotNone(arc4.__doc__)
@@ -96,26 +83,17 @@ class TestARC4(unittest.TestCase):
     def test_init_with_unicode_returns_instance(self):
         self.assertIsInstance(arc4.ARC4(u'スパム'), arc4.ARC4)
 
-    @raises_deprecation_warning_if(
-            platform.python_implementation() == 'PyPy'
-            and sys.version_info < (3, 11))
     def test_init_with_bytearray_raises_type_error(self):
         with self.assertRaisesRegex(
                 TypeError,
                 r'argument 1 must be .*, not bytearray'):
             arc4.ARC4(bytearray([0x66, 0x6f, 0x6f]))
 
-    @raises_deprecation_warning_if(
-            platform.python_implementation() == 'PyPy'
-            and sys.version_info < (3, 11))
     def test_init_with_memoryview_raises_type_error(self):
         pattern = r'^argument 1 must be .*, not memoryview$'
         with self.assertRaisesRegex(TypeError, pattern):
             arc4.ARC4(memoryview(b'spam'))
 
-    @expected_failure_if(
-            platform.python_implementation() == 'PyPy'
-            and sys.version_info < (3, 11))
     def test_encrypt_has_doc(self):
         self.assertIsNotNone(arc4.ARC4.encrypt.__doc__)
 
@@ -196,9 +174,6 @@ class TestARC4(unittest.TestCase):
                                                   number=number // cpu_count)
         self.assertLess(multi_thread_elapsed_time, single_thread_elapsed_time)
 
-    @expected_failure_if(
-            platform.python_implementation() == 'PyPy'
-            and sys.version_info < (3, 11))
     def test_decrypt_has_doc(self):
         self.assertIsNotNone(arc4.ARC4.decrypt.__doc__)
 
