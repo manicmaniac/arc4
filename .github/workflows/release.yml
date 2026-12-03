@@ -73,12 +73,42 @@ jobs:
       with:
         name: arc4-wheels-manylinux-${{ matrix.python-version }}
         path: wheelhouse/arc4-*-manylinux*.whl
+  build-manylinux-riscv64-wheels:
+    runs-on: ubuntu-26.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version:
+        - cp311-cp311
+        - cp312-cp312
+        - cp313-cp313
+        - cp314-cp314
+        - cp315-cp315
+    steps:
+    - uses: actions/checkout@v7
+    - uses: docker/setup-qemu-action@v4
+      with:
+        platforms: riscv64
+    - run: |
+        docker run --rm --platform linux/riscv64 -v "$PWD:/io" -w /io \
+          quay.io/pypa/manylinux_2_39_riscv64 sh -ec '
+            python=/opt/python/${{ matrix.python-version }}/bin/python
+            $python -m pip install setuptools
+            $python -m pip wheel .
+            auditwheel repair arc4-*-linux*.whl --plat manylinux_2_39_riscv64
+            $python -m pip install wheelhouse/arc4-*.whl
+            $python -m unittest discover --verbose'
+    - uses: actions/upload-artifact@v7
+      with:
+        name: arc4-wheels-manylinux-riscv64-${{ matrix.python-version }}
+        path: wheelhouse/arc4-*-manylinux*.whl
   deploy:
     if: ${{ github.event_name == 'push' || github.event.inputs.dry-run != 'true' }}
     needs:
     - build-sdist
     - build-wheels
     - build-manylinux-wheels
+    - build-manylinux-riscv64-wheels
     runs-on: ubuntu-26.04
     steps:
     - uses: actions/setup-python@v7
