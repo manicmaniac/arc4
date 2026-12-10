@@ -36,6 +36,17 @@ jobs:
       with:
         name: coverages-${{ matrix.python-version }}
         path: coverage.${{ matrix.python-version }}.jsonl
+  wheel:
+    runs-on: ubuntu-26.04
+    steps:
+    - uses: actions/checkout@v7
+    - uses: actions/setup-python@v7
+      with:
+        python-version: '3.15'
+    - run: pip install setuptools wheel
+    - run: python setup.py bdist_wheel
+    - run: pip install --force-reinstall --no-deps dist/*.whl
+    - run: python -m unittest discover --verbose
   upload-coverage:
     runs-on: ubuntu-26.04
     needs: test
