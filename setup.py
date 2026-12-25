@@ -4,7 +4,7 @@ except ImportError:
     from distutils.core import Extension, setup
 
 
-VERSION = '0.6.0'
+VERSION = '0.6.1'
 
 
 def read_file(path):
